@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Role — Your Company</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script src="/assets/site.js"></script>
+  <script src="/assets/pixel.js"></script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/" class="wordmark" data-site="name">Your Company</a>
+      <span class="nav-tag">Careers</span>
+    </div>
+  </nav>
+
+  <header class="jd-hero">
+    <div class="wrap">
+      <div class="kicker" style="font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--lime);margin-bottom:12px;">
+        <a href="/" style="text-decoration:none;color:inherit;">← All roles</a>
+      </div>
+      <h1 id="jd-title">Loading…</h1>
+      <div class="meta" id="jd-meta"></div>
+      <a class="btn" id="apply-top" href="#">Apply for this role</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="jd-body" id="jd-body"></div>
+  </main>
+
+  <div class="apply-bar">
+    <div class="wrap">
+      <span class="role" id="bar-title"></span>
+      <a class="btn" id="apply-bottom" href="#">Apply now</a>
+    </div>
+  </div>
+
+  <script src="/assets/jobs.js"></script>
+  <script>
+    const slug = location.pathname.split("/").filter(Boolean).pop();
+    const job = (window.JOBS || []).find(j => j.id === slug);
+
+    if (!job) {
+      document.getElementById("jd-title").textContent = "Role not found";
+      document.getElementById("jd-body").innerHTML =
+        '<p>This role doesn\'t exist or has been closed. <a href="/">See all open roles →</a></p>';
+      document.querySelector(".apply-bar").style.display = "none";
+    } else {
+      document.title = job.title + " — " + SITE.name;
+      document.getElementById("jd-title").textContent = job.title;
+      document.getElementById("bar-title").textContent = job.title;
+      document.getElementById("jd-meta").innerHTML = `
+        <span class="chip lime">${job.type}</span>
+        <span class="chip">${job.department}</span>
+        <span class="chip">${job.location}</span>`;
+      if (window.trackEvent) trackEvent("ViewContent", { content_name: job.title, content_category: "job" });
+      const applyUrl = "/apply.html?role=" + encodeURIComponent(job.id);
+      document.getElementById("apply-top").href = applyUrl;
+      document.getElementById("apply-bottom").href = applyUrl;
+
+      document.getElementById("jd-body").innerHTML = job.jd.map(sec => {
+        let html = sec.heading
+          ? (sec.sub
+              ? `<h3 style="font-family:'Inter',sans-serif;font-size:16px;font-weight:700;margin:22px 0 8px">${sec.heading}</h3>`
+              : `<h2>${sec.heading}</h2>`)
+          : "";
+        if (sec.body) html += `<p>${sec.body}</p>`;
+        if (sec.list) html += `<ul>${sec.list.map(li => `<li>${li}</li>`).join("")}</ul>`;
+        return html;
+      }).join("");
+    }
+  </script>
+</body>
+</html>

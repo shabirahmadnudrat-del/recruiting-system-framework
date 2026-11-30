@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Work-Style Profile — Your Company</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script src="/assets/site.js"></script>
+  <style>
+    .lk-item { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+    .lk-item.missing { border-color: var(--danger); }
+    .lk-text { font-weight: 500; margin-bottom: 10px; }
+    .lk-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .lk-scale button {
+      border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 8px 2px;
+      font: 500 12px/1.2 "Inter", sans-serif; color: var(--muted); cursor: pointer;
+    }
+    .lk-scale button.on { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+    .lk-head { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .rl-item { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .rl-ends { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+    .rl-ends span:last-child { text-align: right; }
+    .rl-scale { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .rl-scale button { border: 1px solid var(--line); background: var(--paper); border-radius: 8px; padding: 9px 0; cursor: pointer; font: 600 13px "Space Mono", monospace; color: var(--muted); }
+    .rl-scale button.on { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+    .timer { font-family: "Space Mono", monospace; font-size: 14px; background: var(--ink); color: var(--lime); padding: 4px 12px; border-radius: 999px; float: right; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    .field input, .field select { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font: 16px "Inter", sans-serif; background: var(--card); }
+    .intro p { color: #3d3d38; margin-bottom: 12px; }
+    .intro ul { padding-left: 20px; color: #3d3d38; margin-bottom: 18px; }
+    .pf-item { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; }
+    .pf-item.missing { border-color: var(--danger); }
+    .pf-item button { border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 14px 12px; font: 500 14px/1.35 "Inter", sans-serif; color: var(--ink); cursor: pointer; text-align: left; }
+    .pf-item button.on { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+    .pf-or { align-self: center; font: 700 11px "Space Mono", monospace; color: var(--muted); }
+    .sj-opt { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+    .sj-opt.most { border-color: var(--ink); box-shadow: inset 4px 0 0 var(--lime); }
+    .sj-opt.least { border-color: var(--danger); box-shadow: inset 4px 0 0 var(--danger); }
+    .sj-text { margin-bottom: 10px; }
+    .sj-btns { display: flex; gap: 8px; }
+    .sj-btns button { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 6px 14px; font: 600 12px "Inter", sans-serif; color: var(--muted); cursor: pointer; }
+    .sj-btns button.on-most { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+    .sj-btns button.on-least { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .dc-wrap { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 16px; align-items: start; }
+    .dc-col h3 { font: 700 11px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 8px; }
+    .dc-brief { background: var(--ink); color: var(--paper); border-radius: 12px; padding: 10px 16px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+    .dc-brief div { padding: 5px 0; border-bottom: 1px solid #333331; font-size: 13.5px; line-height: 1.35; }
+    .dc-brief div:last-child { border-bottom: 0; }
+    .dc-brief b { display: block; font: 700 10px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--lime); margin-bottom: 2px; }
+    .dc-line { display: block; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-bottom: 6px; cursor: pointer; font: 14px/1.4 "Inter", sans-serif; color: var(--ink); }
+    .dc-line b { display: block; font: 700 10px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 2px; }
+    .dc-line.flag { border-color: var(--danger); background: #fdecea; }
+    .dc-line.flag b::after { content: "  ✕ DOESN'T MATCH"; color: var(--danger); }
+    .shell-wide { max-width: 980px; }
+    @media (max-width: 760px) {
+      .dc-wrap { grid-template-columns: 1fr; }
+      .dc-col:first-child { position: sticky; top: 0; z-index: 2; background: var(--paper); padding: 8px 0; }
+      .dc-brief { position: static; max-height: 36vh; }
+    }
+    @media (max-width: 520px) { .lk-scale button { font-size: 10.5px; } .pf-item { grid-template-columns: 1fr; } .pf-or { justify-self: center; } }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/" class="wordmark" data-site="name">Your Company</a>
+      <span class="nav-tag">Work-Style Profile</span>
+    </div>
+  </nav>
+
+  <div class="apply-shell" id="shell">
+    <div class="progress"><div id="progress-fill" style="width:0%"></div></div>
+    <div id="stage"><p style="color:var(--muted)">Loading…</p></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const MODE = params.get("mode") === "team" ? "team" : "candidate";
+    const ROLE_ID = params.get("role") || "";
+    const ROLE_TITLE = params.get("title") || "";
+    const SAVE_KEY = "wsp_v2_" + MODE + "_" + ROLE_ID + "_" + (params.get("seat") || "");
+    // Demo mode (hiring team only, used by the system tour): nothing is saved or submitted,
+    // and the page can be sent straight to any part with demoGo().
+    const DEMO = params.get("demo") === "1" && !!sessionStorage.getItem("adminpin");
+    const PREF_PER_PAGE = 5;
+    const PER_PAGE = 11;
+    const LIKERT = ["Strongly disagree", "Disagree", "Neutral", "Agree", "Strongly agree"];
+
+    const stage = document.getElementById("stage");
+    const fill = document.getElementById("progress-fill");
+    let TEST = null;
+
+    // state (persisted per browser so a refresh doesn't lose answers)
+    let S = {
+      step: "intro", page: 0, rpage: 0, ppage: 0, sj: 0, q: 0,
+      who: { name: params.get("name") || "", email: params.get("email") || "", currentRole: "", seat: params.get("seat") || "" },
+      answers: {}, roleAnswers: {}, prefAnswers: {}, sjtAnswers: {}, detailFlags: [], reasoningAnswers: {},
+      t: {}
+    };
+    if (!DEMO) { try { const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (saved && saved.step !== "done") S = saved; } catch {} }
+    const save = () => { if (DEMO) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch {} };
+    if (DEMO) {
+      if (!S.who.name) { S.who.name = "Maya Reyes"; S.who.email = "maya@example.com"; }
+      window.demoGo = (step) => {
+        if (!TEST) return;
+        clearInterval(timerHandle);
+        S.t = { part1Start: Date.now() };
+        if (step === "detail") S.t.detailStart = Date.now();     // straight into the timed task
+        if (step === "reasoning") S.t.part3Start = Date.now();
+        S.page = 0; S.rpage = 0; S.ppage = 0; S.sj = 0; S.q = 0; S.detailFlags = [];
+        S.step = step; render();
+      };
+    }
+
+    function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+    function progress() {
+      const n1 = TEST.items.length, n2 = TEST.roleItems.length, n3 = TEST.reasoning.length, nd = 10;
+      const tot = n1 + n2 + TEST.prefPairs.length + TEST.scenarios.length + nd + n3;
+      const late = ["reasonIntro", "reasoning", "submit", "done"].includes(S.step);
+      const done = Object.keys(S.answers).length + Object.keys(S.roleAnswers).length + Object.keys(S.prefAnswers).length
+        + Object.values(S.sjtAnswers).filter(a => a.most != null && a.least != null).length
+        + (late ? nd : 0) + (S.step === "reasoning" ? S.q : S.step === "submit" || S.step === "done" ? n3 : 0);
+      fill.style.width = Math.min(100, Math.round(done / tot * 100)) + "%";
+    }
+    function render() {
+      save(); progress(); window.scrollTo(0, 0);
+      document.getElementById("shell").classList.toggle("shell-wide", S.step === "detail");
+      ({ intro, personality, role, prefs, culture, detailIntro, detail, reasonIntro, reasoning, submit, done })[S.step]();
+    }
+
+    // ---------- intro ----------
+    function intro() {
+      const roleLine = MODE === "team"
+        ? "This helps us understand how each of us naturally works, so we can manage, communicate and hire better."
+        : `This is the next step in your application${ROLE_TITLE ? ` for <strong>${esc(ROLE_TITLE)}</strong>` : ""}.`;
+      stage.innerHTML = `
+        <div class="intro">
+          <div class="step-label">Before you start</div>
+          <h1 class="q-title" style="font-size:34px">Work-Style Profile</h1>
+          <p>${roleLine}</p>
+          <p>It takes about 30 minutes, in six short parts. Do it in one sitting, on a laptop if you can.</p>
+          <ul>
+            <li><strong>Part 1 — About you.</strong> ${TEST.items.length} short statements. Agree or disagree.</li>
+            <li><strong>Part 2 — The ${MODE === "team" ? "job you do now" : "job you're applying for"}.</strong> 12 quick sliders on how you think you need to act to succeed in it.</li>
+            <li><strong>Part 3 — What you'd rather do.</strong> ${TEST.prefPairs.length} either/or choices between two tasks.</li>
+            <li><strong>Part 4 — Situations.</strong> ${TEST.scenarios.length} things that actually happen at work. What would you do?</li>
+            <li><strong>Part 5 — Detail check.</strong> Compare a finished ad against its brief. ${Math.round(TEST.detail.seconds / 60)}-minute timer.</li>
+            <li><strong>Part 6 — Reasoning.</strong> ${TEST.reasoning.length} puzzles, ${Math.round(TEST.reasoningSeconds / 60)}-minute timer.</li>
+          </ul>
+          <p>There are no right or wrong answers in Parts 1 to 3. Answer how you actually are, not how you think we want you to be. Inflated answers are easy to spot and count against you.</p>
+          <div class="field"><label>Full name</label><input id="f-name" value="${esc(S.who.name)}" /></div>
+          <div class="field"><label>Email ${MODE === "candidate" ? "(the one you applied with)" : ""}</label><input id="f-email" type="email" value="${esc(S.who.email)}" /></div>
+          ${MODE === "team" ? `
+          <div class="field"><label>Your current role</label><input id="f-role" value="${esc(S.who.currentRole)}" placeholder="e.g. Video Editor" /></div>
+          <div class="field"><label>Closest seat type</label><select id="f-seat"><option value="">Choose…</option>${TEST.seats.map(s => `<option value="${s.id}" ${S.who.seat === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}<option value="other" ${S.who.seat === "other" ? "selected" : ""}>Other / founder</option></select></div>` : ""}
+          <div class="err" id="err"></div>
+          <div class="nav-btns"><span></span><button class="btn dark" id="go">Start</button></div>
+        </div>`;
+      document.getElementById("go").onclick = () => {
+        const name = document.getElementById("f-name").value.trim();
+        const email = document.getElementById("f-email").value.trim();
+        const err = document.getElementById("err");
+        if (!name || !/^\S+@\S+\.\S+$/.test(email)) { err.textContent = "Add your name and a valid email."; err.style.display = "block"; return; }
+        S.who.name = name; S.who.email = email;
+        if (MODE === "team") { S.who.currentRole = document.getElementById("f-role").value.trim(); S.who.seat = document.getElementById("f-seat").value; }
+        S.t.part1Start = S.t.part1Start || Date.now();
+        S.step = "personality"; S.page = 0; render();
+      };
+    }
+
+    // ---------- part 1 ----------
+    function personality() {
+      const pages = Math.ceil(TEST.items.length / PER_PAGE);
+      const items = TEST.items.slice(S.page * PER_PAGE, (S.page + 1) * PER_PAGE);
+      stage.innerHTML = `
+        <div class="step-label">Part 1 — About you · page ${S.page + 1} of ${pages}</div>
+        <p class="lk-head">How well does each statement describe you? Think of how you usually are, not how you wish you were.</p>
+        ${items.map(it => `
+          <div class="lk-item" data-id="${it.id}">
+            <div class="lk-text">${/^To /.test(it.text) ? esc(it.text) : "I " + esc(it.text.charAt(0).toLowerCase() + it.text.slice(1))}</div>
+            <div class="lk-scale">${LIKERT.map((l, i) => `<button type="button" data-v="${i + 1}" class="${S.answers[it.id] === i + 1 ? "on" : ""}">${l}</button>`).join("")}</div>
+          </div>`).join("")}
+        <div class="err" id="err">Answer every statement to continue.</div>
+        <div class="nav-btns">
+          <button class="btn ghost" id="back">Back</button>
+          <button class="btn dark" id="next">${S.page + 1 < pages ? "Next" : "Continue to Part 2"}</button>
+        </div>`;
+      stage.querySelectorAll(".lk-item").forEach(row => {
+        row.querySelectorAll("button").forEach(b => b.onclick = () => {
+          S.answers[row.dataset.id] = Number(b.dataset.v);
+          row.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          row.classList.remove("missing"); save(); progress();
+        });
+      });
+      document.getElementById("back").onclick = () => { if (S.page > 0) S.page--; else S.step = "intro"; render(); };
+      document.getElementById("next").onclick = () => {
+        const missing = items.filter(it => !S.answers[it.id]);
+        if (missing.length) {
+          missing.forEach(m => stage.querySelector(`[data-id="${m.id}"]`).classList.add("missing"));
+          document.getElementById("err").style.display = "block";
+          stage.querySelector(`[data-id="${missing[0].id}"]`).scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        if (S.page + 1 < pages) { S.page++; }
+        else { S.t.part1Seconds = (Date.now() - S.t.part1Start) / 1000; S.step = "role"; S.rpage = 0; }
+        render();
+      };
+    }
+
+    // ---------- part 2 ----------
+    function role() {
+      const half = Math.ceil(TEST.roleItems.length / 2);
+      const items = TEST.roleItems.slice(S.rpage * half, (S.rpage + 1) * half);
+      const job = MODE === "team" ? "your current job" : (ROLE_TITLE ? `the ${esc(ROLE_TITLE)} job` : "the job you're applying for");
+      stage.innerHTML = `
+        <div class="step-label">Part 2 — The job · ${S.rpage + 1} of 2</div>
+        <p class="lk-head">To succeed in <strong>${job}</strong>, how do you think you need to act? Pick where on each line the job needs you to be, not where you naturally are.</p>
+        ${items.map(it => `
+          <div class="rl-item" data-id="${it.id}">
+            <div class="rl-ends"><span>${esc(it.left)}</span><span>${esc(it.right)}</span></div>
+            <div class="rl-scale">${[1,2,3,4,5,6,7].map(v => `<button type="button" data-v="${v}" class="${S.roleAnswers[it.id] === v ? "on" : ""}">${v}</button>`).join("")}</div>
+          </div>`).join("")}
+        <div class="err" id="err">Answer every line to continue.</div>
+        <div class="nav-btns">
+          <button class="btn ghost" id="back">Back</button>
+          <button class="btn dark" id="next">${S.rpage === 0 ? "Next" : "Continue to Part 3"}</button>
+        </div>`;
+      stage.querySelectorAll(".rl-item").forEach(row => {
+        row.querySelectorAll("button").forEach(b => b.onclick = () => {
+          S.roleAnswers[row.dataset.id] = Number(b.dataset.v);
+          row.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          save(); progress();
+        });
+      });
+      document.getElementById("back").onclick = () => {
+        if (S.rpage > 0) S.rpage--; else { S.step = "personality"; S.page = Math.ceil(TEST.items.length / PER_PAGE) - 1; }
+        render();
+      };
+      document.getElementById("next").onclick = () => {
+        if (items.some(it => !S.roleAnswers[it.id])) { document.getElementById("err").style.display = "block"; return; }
+        if (S.rpage === 0) S.rpage = 1; else { S.step = "prefs"; S.ppage = 0; }
+        render();
+      };
+    }
+
+    let timerHandle = null;
+
+    // ---------- part 3: work preferences ----------
+    function prefs() {
+      const pages = Math.ceil(TEST.prefPairs.length / PREF_PER_PAGE);
+      const items = TEST.prefPairs.slice(S.ppage * PREF_PER_PAGE, (S.ppage + 1) * PREF_PER_PAGE);
+      stage.innerHTML = `
+        <div class="step-label">Part 3 — What you'd rather do · page ${S.ppage + 1} of ${pages}</div>
+        <p class="lk-head">You have a free afternoon and can only do one of the two. Which do you pick? Go with what you'd enjoy more, not what you're better at.</p>
+        ${items.map(it => `
+          <div class="pf-item" data-id="${it.id}">
+            <button type="button" data-v="a" class="${S.prefAnswers[it.id] === "a" ? "on" : ""}">${esc(it.a)}</button>
+            <span class="pf-or">OR</span>
+            <button type="button" data-v="b" class="${S.prefAnswers[it.id] === "b" ? "on" : ""}">${esc(it.b)}</button>
+          </div>`).join("")}
+        <div class="err" id="err">Pick one in every pair to continue.</div>
+        <div class="nav-btns">
+          <button class="btn ghost" id="back">Back</button>
+          <button class="btn dark" id="next">${S.ppage + 1 < pages ? "Next" : "Continue to Part 4"}</button>
+        </div>`;
+      stage.querySelectorAll(".pf-item").forEach(row => {
+        row.querySelectorAll("button").forEach(b => b.onclick = () => {
+          S.prefAnswers[row.dataset.id] = b.dataset.v;
+          row.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          row.classList.remove("missing"); save(); progress();
+        });
+      });
+      document.getElementById("back").onclick = () => { if (S.ppage > 0) S.ppage--; else { S.step = "role"; S.rpage = 1; } render(); };
+      document.getElementById("next").onclick = () => {
+        const missing = items.filter(it => !S.prefAnswers[it.id]);
+        if (missing.length) {
+          missing.forEach(m => stage.querySelector(`[data-id="${m.id}"]`).classList.add("missing"));
+          document.getElementById("err").style.display = "block"; return;
+        }
+        if (S.ppage + 1 < pages) S.ppage++; else { S.step = "culture"; S.sj = 0; }
+        render();
+      };
+    }
+
+    // ---------- part 4: situations ----------
+    function culture() {
+      const n = TEST.scenarios.length, sc = TEST.scenarios[S.sj];
+      const a = S.sjtAnswers[sc.id] = S.sjtAnswers[sc.id] || { most: null, least: null };
+      stage.innerHTML = `
+        <div class="step-label">Part 4 — Situations · ${S.sj + 1} of ${n}</div>
+        <h2 class="q-title" style="font-size:24px">${esc(sc.prompt)}</h2>
+        <p class="lk-head">Mark the one you'd <strong>most likely</strong> do and the one you'd <strong>least likely</strong> do. Be honest about what you'd really do, not what sounds best.</p>
+        ${sc.options.map((o, i) => `
+          <div class="sj-opt ${a.most === i ? "most" : a.least === i ? "least" : ""}" data-i="${i}">
+            <div class="sj-text">${esc(o)}</div>
+            <div class="sj-btns">
+              <button type="button" data-k="most" class="${a.most === i ? "on-most" : ""}">Most likely</button>
+              <button type="button" data-k="least" class="${a.least === i ? "on-least" : ""}">Least likely</button>
+            </div>
+          </div>`).join("")}
+        <div class="err" id="err">Pick one "most likely" and one "least likely".</div>
+        <div class="nav-btns">
+          <button class="btn ghost" id="back">Back</button>
+          <button class="btn dark" id="next">${S.sj + 1 < n ? "Next" : "Continue to Part 5"}</button>
+        </div>`;
+      stage.querySelectorAll(".sj-opt").forEach(row => {
+        const i = Number(row.dataset.i);
+        row.querySelectorAll("button").forEach(b => b.onclick = () => {
+          const k = b.dataset.k, other = k === "most" ? "least" : "most";
+          a[k] = a[k] === i ? null : i;
+          if (a[other] === i) a[other] = null;
+          const y = window.scrollY; save(); progress(); culture(); window.scrollTo(0, y);
+        });
+      });
+      document.getElementById("back").onclick = () => { if (S.sj > 0) S.sj--; else { S.step = "prefs"; S.ppage = Math.ceil(TEST.prefPairs.length / PREF_PER_PAGE) - 1; } render(); };
+      document.getElementById("next").onclick = () => {
+        if (a.most == null || a.least == null) { document.getElementById("err").style.display = "block"; return; }
+        if (S.sj + 1 < n) S.sj++; else S.step = "detailIntro";
+        render();
+      };
+    }
+
+    // ---------- part 5: detail check ----------
+    const fmt = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
+    function detailIntro() {
+      if (S.t.detailDone) { S.step = "reasonIntro"; return render(); }
+      if (S.t.detailStart) { S.step = "detail"; return render(); } // timer already running: no restart
+      stage.innerHTML = `
+        <div class="step-label">Part 5 — Detail check</div>
+        <h2 class="q-title">${esc(TEST.detail.title || "You're the last check before an ad goes to the client.")}</h2>
+        <p class="lk-head">On one side you'll see the brief. On the other, what was actually exported, line by line. Tap every line that <strong>doesn't match the brief</strong>. Lines that are fine, leave alone: flagging a correct line costs you a point.</p>
+        <p class="lk-head">You have ${Math.round(TEST.detail.seconds / 60)} minutes. The timer starts when you press Start and does not pause. This part is much easier on a laptop.</p>
+        <div class="nav-btns"><span></span><button class="btn dark" id="go">Start the timer</button></div>`;
+      document.getElementById("go").onclick = () => { S.t.detailStart = Date.now(); S.detailFlags = []; S.step = "detail"; render(); };
+    }
+    function detail() {
+      clearInterval(timerHandle);
+      const left = () => TEST.detail.seconds - (Date.now() - S.t.detailStart) / 1000;
+      if (left() <= 0) return finishDetail(true);
+      const d = TEST.detail;
+      stage.innerHTML = `
+        <div class="step-label">Part 5 — Detail check <span class="timer" id="timer">${fmt(left())}</span></div>
+        <p class="lk-head">Tap every exported line that doesn't match the brief. Tap again to undo.</p>
+        <div class="dc-wrap">
+          <div class="dc-col"><h3>The brief</h3><div class="dc-brief">${d.brief.map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join("")}</div></div>
+          <div class="dc-col"><h3>What was exported</h3>${d.lines.map(l => `<button type="button" class="dc-line ${S.detailFlags.includes(l.id) ? "flag" : ""}" data-id="${l.id}"><b>${esc(l.label)}</b>${esc(l.text)}</button>`).join("")}</div>
+        </div>
+        <div class="nav-btns"><span></span><button class="btn dark" id="next">I'm done checking</button></div>`;
+      stage.querySelectorAll(".dc-line").forEach(b => b.onclick = () => {
+        const id = b.dataset.id, i = S.detailFlags.indexOf(id);
+        if (i >= 0) S.detailFlags.splice(i, 1); else S.detailFlags.push(id);
+        b.classList.toggle("flag", i < 0); save();
+      });
+      document.getElementById("next").onclick = () => finishDetail(false);
+      timerHandle = setInterval(() => {
+        const l = left();
+        if (l <= 0) { clearInterval(timerHandle); finishDetail(true); return; }
+        const el = document.getElementById("timer"); if (el) el.textContent = fmt(l);
+      }, 500);
+    }
+    function finishDetail(timedOut) {
+      clearInterval(timerHandle);
+      if (DEMO && timedOut) { S.t.detailStart = Date.now(); return render(); } // demo: the clock just restarts
+      S.t.detailSeconds = Math.min(TEST.detail.seconds, (Date.now() - S.t.detailStart) / 1000);
+      S.t.detailTimedOut = !!timedOut; S.t.detailDone = true;
+      S.step = "reasonIntro"; render();
+    }
+
+    // ---------- part 6 ----------
+    function reasonIntro() {
+      if (S.t.part3Start) { S.step = "reasoning"; return render(); } // timer already running: no restart
+      stage.innerHTML = `
+        <div class="step-label">Part 6 — Reasoning</div>
+        <h2 class="q-title">14 puzzles. 12 minutes.</h2>
+        <p class="lk-head">Number patterns, logic and quick maths. No calculator needed. The timer starts when you press Start and does not pause, even if you leave the page. Skip anything you're stuck on; you can't go back.</p>
+        <div class="nav-btns"><span></span><button class="btn dark" id="go">Start the timer</button></div>`;
+      document.getElementById("go").onclick = () => { S.t.part3Start = Date.now(); S.q = 0; S.step = "reasoning"; render(); };
+    }
+
+    function reasoning() {
+      clearInterval(timerHandle);
+      const left = () => TEST.reasoningSeconds - (Date.now() - S.t.part3Start) / 1000;
+      if (left() <= 0 || S.q >= TEST.reasoning.length) return finishReasoning(left() <= 0);
+      const q = TEST.reasoning[S.q];
+      stage.innerHTML = `
+        <div class="step-label">Part 6 — Reasoning · ${S.q + 1} of ${TEST.reasoning.length} <span class="timer" id="timer">${fmt(left())}</span></div>
+        <h2 class="q-title">${esc(q.prompt)}</h2>
+        ${q.options.map((o, i) => `<label class="opt"><input type="radio" name="o" value="${i}" /> ${esc(o)}</label>`).join("")}
+        <div class="nav-btns"><button class="btn ghost" id="skip">Skip</button><button class="btn dark" id="next" disabled>Next</button></div>`;
+      stage.querySelectorAll(".opt input").forEach(r => r.onchange = () => {
+        stage.querySelectorAll(".opt").forEach(l => l.classList.toggle("selected", l.contains(r)));
+        document.getElementById("next").disabled = false;
+      });
+      const advance = (val) => { if (val !== null) S.reasoningAnswers[q.id] = val; S.q++; render(); };
+      document.getElementById("skip").onclick = () => advance(null);
+      document.getElementById("next").onclick = () => advance(Number(stage.querySelector(".opt input:checked").value));
+      timerHandle = setInterval(() => {
+        const l = left();
+        if (l <= 0) { clearInterval(timerHandle); finishReasoning(true); return; }
+        const el = document.getElementById("timer"); if (el) el.textContent = fmt(l);
+      }, 500);
+    }
+    function finishReasoning(timedOut) {
+      clearInterval(timerHandle);
+      if (DEMO && timedOut) { S.t.part3Start = Date.now(); S.q = 0; return render(); }
+      S.t.part3Seconds = Math.min(TEST.reasoningSeconds, (Date.now() - S.t.part3Start) / 1000);
+      S.t.timedOut = !!timedOut;
+      S.step = "submit"; render();
+    }
+
+    // ---------- submit ----------
+    async function submit() {
+      if (DEMO) { S.step = "done"; return render(); }
+      stage.innerHTML = `<div class="done-card"><h2>Saving your profile…</h2><p>One moment.</p><div class="err" id="err"></div><div id="retry"></div></div>`;
+      const payload = {
+        name: S.who.name, email: S.who.email, mode: MODE,
+        roleId: ROLE_ID || null, roleTitle: ROLE_TITLE || null,
+        currentRole: S.who.currentRole || null, seat: S.who.seat || null, variant: TEST.variant || "default",
+        answers: S.answers, roleAnswers: S.roleAnswers, reasoningAnswers: S.reasoningAnswers,
+        prefAnswers: S.prefAnswers, sjtAnswers: S.sjtAnswers, detailAnswers: S.detailFlags,
+        timing: { part1Seconds: S.t.part1Seconds, part3Seconds: S.t.part3Seconds, timedOut: S.t.timedOut, detailSeconds: S.t.detailSeconds, detailTimedOut: S.t.detailTimedOut }
+      };
+      try {
+        const res = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error("status " + res.status);
+        S.step = "done"; save(); render();
+      } catch (e) {
+        const err = document.getElementById("err");
+        err.textContent = "Couldn't save. Check your connection and try again. Your answers are kept.";
+        err.style.display = "block";
+        document.getElementById("retry").innerHTML = `<button class="btn dark" id="again">Try again</button>`;
+        document.getElementById("again").onclick = () => render();
+      }
+    }
+
+    function done() {
+      fill.style.width = "100%";
+      if (!DEMO) { try { localStorage.removeItem(SAVE_KEY); } catch {} }
+      stage.innerHTML = `
+        <div class="done-card">
+          <div class="big">✅</div>
+          <h2>Done. Thank you.</h2>
+          <p>${MODE === "team" ? "Your profile is in. We'll go through the results together." : "Your profile is saved with your application. If it's a fit, you'll hear from us within a few days."}</p>
+        </div>`;
+    }
+
+    // The seat or role in the link decides which version of Parts 3 and 4 is shown.
+    const tq = new URLSearchParams();
+    if (params.get("seat")) tq.set("seat", params.get("seat"));
+    if (ROLE_ID) tq.set("role", ROLE_ID);
+    fetch("/api/profile" + (tq.toString() ? "?" + tq : "")).then(r => r.json()).then(t => {
+      TEST = t;
+      // Answers saved from a different version of the test don't carry over.
+      if (S.variant && S.variant !== t.variant) {
+        S.prefAnswers = {}; S.sjtAnswers = {}; S.ppage = 0; S.sj = 0;
+        if (["culture", "detailIntro", "detail", "reasonIntro", "reasoning", "submit"].includes(S.step)) S.step = "prefs";
+      }
+      S.variant = t.variant;
+      // Demo links can open on a given part: &part=culture
+      const startAt = DEMO && params.get("part");
+      if (startAt && ["intro", "personality", "role", "prefs", "culture", "detailIntro", "detail", "reasonIntro", "reasoning", "done"].includes(startAt)) return window.demoGo(startAt);
+      render();
+    })
+      .catch(() => { stage.innerHTML = `<p class="err" style="display:block">Couldn't load the test. Refresh the page.</p>`; });
+  </script>
+</body>
+</html>

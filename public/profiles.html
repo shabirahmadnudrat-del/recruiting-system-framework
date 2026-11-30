@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Work-Style Profiles — Recruiting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script src="/assets/site.js"></script>
+  <style>
+    .tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tabs button { background: #1e1e1c; border: 1px solid #333331; color: #c9c9c2; border-radius: 999px; padding: 7px 16px; font: 600 13px "Inter"; cursor: pointer; }
+    .tabs button.on { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+    .p-row { display: grid; grid-template-columns: 1.5fr 1.3fr 0.7fr 0.8fr 1.9fr 0.7fr; gap: 12px; align-items: center; background: #1e1e1c; border: 1px solid #333331; border-radius: 12px; padding: 14px 18px; margin-bottom: 8px; cursor: pointer; }
+    .p-row:hover { border-color: #55554f; }
+    .p-row .nm { font-weight: 600; }
+    .p-row .sub { color: #9a9a94; font-size: 12px; }
+    .badge { font: 700 12px "Space Mono", monospace; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+    .b-strong { background: var(--lime); color: var(--ink); }
+    .b-possible { background: #f0a828; color: var(--ink); }
+    .b-poor { background: #d0342c; color: #fff; }
+    .b-none { background: #333331; color: #c9c9c2; }
+    .flag { color: #f0a828; font-size: 12px; }
+    .pd { background: #181816; border: 1px solid #55554f; border-radius: 12px; padding: 22px; margin: -2px 0 14px; }
+    .pd h3 { font-family: "Playfair Display", serif; font-size: 24px; margin-bottom: 2px; }
+    .pd .muted { color: #9a9a94; font-size: 13px; }
+    .cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; margin-top: 18px; }
+    @media (max-width: 860px) { .cols { grid-template-columns: 1fr; } .p-row { grid-template-columns: 1fr 1fr; } }
+    .box { background: #111110; border: 1px solid #333331; border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+    .box h4 { font: 700 11px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: #9a9a94; margin-bottom: 10px; }
+    .box ul { padding-left: 18px; color: #d8d8d0; font-size: 14px; }
+    .box li { margin-bottom: 5px; }
+    .box p { color: #d8d8d0; font-size: 14px; }
+    .kv { display: flex; gap: 18px; flex-wrap: wrap; }
+    .kv div { font-size: 13px; color: #9a9a94; }
+    .kv b { display: block; font: 700 22px "Space Mono", monospace; color: var(--lime); }
+    .legend { display: flex; gap: 14px; font-size: 12px; color: #9a9a94; margin-top: 6px; flex-wrap: wrap; }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+    .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .acts button, .acts select { background: #1e1e1c; border: 1px solid #444442; color: var(--paper); border-radius: 8px; padding: 7px 12px; font: 13px "Inter"; cursor: pointer; }
+    .acts button.on { border-color: var(--lime); color: var(--lime); }
+    .acts button.danger { border-color: #6b2622; color: #ff8b84; }
+    textarea.notes { width: 100%; min-height: 70px; background: #111110; border: 1px solid #333331; border-radius: 8px; color: var(--paper); padding: 10px; font: 14px "Inter"; }
+    table.cal { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.cal th, table.cal td { border-bottom: 1px solid #2a2a28; padding: 8px 6px; text-align: left; }
+    table.cal th { color: #9a9a94; font: 700 11px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
+    table.cal td.num { font-family: "Space Mono", monospace; }
+    .linkbox { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: #9a9a94; }
+    .linkbox code { background: #1e1e1c; border: 1px solid #333331; border-radius: 6px; padding: 5px 9px; color: var(--paper); font-size: 12px; }
+    .note { color: #9a9a94; font-size: 13px; margin: 6px 0 14px; max-width: 820px; }
+    .b-advance { background: var(--lime); color: var(--ink); }
+    .b-probe { background: #f0a828; color: var(--ink); }
+    .b-unlikely { background: #d0342c; color: #fff; }
+    .st-pass { color: var(--lime); } .st-miss { color: #ff8b84; } .st-na { color: #6b6b66; }
+    .bar { height: 8px; background: #2a2a28; border-radius: 4px; overflow: hidden; min-width: 90px; }
+    .bar i { display: block; height: 100%; background: var(--lime); }
+    .sc { border-top: 1px solid #2a2a28; padding: 10px 0; font-size: 13px; color: #d8d8d0; }
+    .sc:first-of-type { border-top: 0; }
+    .ex-note { font: 700 11px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--lime); margin: 0 0 12px; }
+    .ex-single { padding: 14px !important; max-width: none !important; }
+    .ex-single .pd { margin: 0; }
+    body.ex select:disabled { opacity: 1; cursor: default; }
+    body.ex { min-height: 0; }
+    .sc .q { color: #9a9a94; margin-bottom: 4px; }
+    .sc .probe { color: var(--lime); margin-top: 4px; }
+    .mini { font: 12px "Space Mono", monospace; color: #c9c9c2; }
+    .mini span { margin-right: 10px; white-space: nowrap; }
+    details.box summary { cursor: pointer; font: 700 11px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .1em; color: #9a9a94; }
+    .linkbox select, .linkbox input { background: #1e1e1c; border: 1px solid #444442; color: var(--paper); border-radius: 8px; padding: 6px 10px; font: 13px "Inter"; }
+  </style>
+</head>
+<body class="admin-body">
+  <div id="root"></div>
+  <script>
+    const root = document.getElementById("root");
+    let PIN = sessionStorage.getItem("adminpin");
+    let D = null;          // API payload
+    let tab = "candidate"; // candidate | team | calibration
+    let openKey = null;
+    let search = "";
+    let linkSeat = "creative-producer", linkTitle = "";
+    // ?example=creator shows one made-up result; ?example=list a demo list of four.
+    // Both are read-only and never touch real candidates (used by the guide and the tour).
+    const EXAMPLE = new URLSearchParams(location.search).get("example");
+
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const sgn = x => x == null ? "–" : (x > 0 ? "+" : "") + x.toFixed(1);
+
+    function gate(msg) {
+      root.innerHTML = `<div class="pin-gate"><h1>Work-Style Profiles</h1>
+        <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autofocus />
+        <button class="btn" id="go" style="width:100%">Enter</button>
+        <p style="color:#9a9a94;font-size:13px;margin-top:10px">${esc(msg || "")}</p></div>`;
+      const go = () => { PIN = document.getElementById("pin").value.trim(); load(); };
+      document.getElementById("go").onclick = go;
+      document.getElementById("pin").onkeydown = e => { if (e.key === "Enter") go(); };
+    }
+
+    async function api(method, body) {
+      const res = await fetch("/api/profiles" + (EXAMPLE ? "?example=" + encodeURIComponent(EXAMPLE) : ""), {
+        method, headers: { "x-admin-pin": PIN, ...(body ? { "Content-Type": "application/json" } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {})
+      });
+      if (res.status === 401) { sessionStorage.removeItem("adminpin"); gate("Wrong PIN."); throw new Error("401"); }
+      if (!res.ok) throw new Error("api " + res.status);
+      return res.json();
+    }
+    async function load() {
+      try {
+        D = await api("GET"); sessionStorage.setItem("adminpin", PIN);
+        // Links from Manatal / ClickUp notes open one profile directly: /profiles.html#candidate/<id>
+        if (EXAMPLE) { if (EXAMPLE !== "list") openKey = D.profiles[0].key; else if (!D.profiles.some(p => p.key === openKey)) openKey = null; return renderExample(); }
+        const want = decodeURIComponent(location.hash.slice(1)), hit = want && D.profiles.find(p => p.key === want);
+        if (hit) { tab = hit.mode; openKey = hit.key; history.replaceState(null, "", location.pathname); }
+        render();
+        if (hit) document.getElementById("pd")?.scrollIntoView({ block: "start" });
+      }
+      catch (e) { if (e.message !== "401") gate("Couldn't load — try again."); }
+    }
+
+    function fitBadge(fit) {
+      if (!fit) return `<span class="badge b-none">no seat</span>`;
+      return `<span class="badge b-${fit.band}">${fit.score}% ${fit.band}</span>`;
+    }
+
+    // ---------- chart ----------
+    // Four core traits, each relative to the person's own midline, in lean units (-3..+3).
+    // Filled dot = natural self, hollow = how they think the role needs them, band = seat target.
+    function chart(p) {
+      const sh = p.derived.shape || {}, rs = p.derived.roleShape || {}, seat = p.seat && D.seats[p.seat], z = p.derived.z;
+      const W = 560, rowH = 46, L = 92, R = 44, top = 22, axisW = W - L - R;
+      const x = v => L + ((Math.max(-3, Math.min(3, v)) + 3) / 6) * axisW;
+      const traits = D.core;
+      let g = "";
+      [-3, -2, -1, 0, 1, 2, 3].forEach(t => {
+        g += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 8}" y2="${top + rowH * traits.length - 14}" stroke="${t === 0 ? "#d0342c" : "#2a2a28"}" stroke-width="${t === 0 ? 2 : 1}"/>`;
+        g += `<text x="${x(t)}" y="${top - 12}" fill="#6b6b66" font-size="10" text-anchor="middle" font-family="Space Mono">${t === 0 ? "own line" : t > 0 ? "+" + t : t}</text>`;
+      });
+      traits.forEach((t, i) => {
+        const y = top + i * rowH + 12;
+        g += `<text x="0" y="${y + 4}" fill="#d8d8d0" font-size="13" font-weight="600" font-family="Inter">${D.traitLabels[t].name}</text>`;
+        if (seat?.shape?.[t]) {
+          const [lo, hi] = seat.shape[t];
+          g += `<rect x="${x(lo)}" y="${y - 9}" width="${x(hi) - x(lo)}" height="18" rx="9" fill="#cdff00" opacity="0.13"/>`;
+        }
+        if (sh[t] != null && rs[t] != null) g += `<line x1="${x(sh[t])}" x2="${x(rs[t])}" y1="${y}" y2="${y}" stroke="#55554f" stroke-dasharray="3 3"/>`;
+        if (rs[t] != null) g += `<circle cx="${x(rs[t])}" cy="${y}" r="7" fill="none" stroke="#8fb0ff" stroke-width="2"/>`;
+        if (sh[t] != null) g += `<circle cx="${x(sh[t])}" cy="${y}" r="8" fill="#cdff00"/>`;
+        g += `<text x="${W}" y="${y + 4}" fill="#9a9a94" font-size="11" text-anchor="end" font-family="Space Mono">${sgn(z[t])}</text>`;
+      });
+      g += `<text x="${W}" y="${top - 12}" fill="#6b6b66" font-size="10" text-anchor="end" font-family="Space Mono">vs pool</text>`;
+      return `<svg viewBox="0 0 ${W} ${top + rowH * traits.length - 4}" width="100%" role="img" aria-label="Trait chart">${g}</svg>
+        <div class="legend"><span><i style="background:#cdff00"></i>Natural self</span><span><i style="border:2px solid #8fb0ff;width:7px;height:7px"></i>What they think the job needs</span>${seat ? `<span><i style="background:#cdff00;opacity:.25;border-radius:3px;width:16px"></i>Target for ${esc(seat.name)}</span>` : ""}</div>
+        <p class="muted" style="margin-top:8px">Dots show each trait against the person's own average (red line), so you see what they lead with even if they rated themselves high on everything. +1 is a normal lean, +2 a strong one. The number on the right is the trait against other candidates.${sh.flat ? " <span class=\"flag\">Flat shape: no strong lean either way.</span>" : ""}</p>`;
+    }
+
+    // ---------- v2 sections ----------
+    function signalBadge(sig) {
+      if (!sig) return `<span class="badge b-none">no seat</span>`;
+      return `<span class="badge b-${sig.verdict}">${sig.verdict}${sig.partial ? "*" : ""}</span>`;
+    }
+    function signalHTML(p) {
+      const sig = p.derived.signal, seat = p.seat && D.seats[p.seat];
+      if (!sig) return `<div class="box"><h4>Screen signal</h4><p class="muted">Pick a seat below to see the checks.</p></div>`;
+      const say = { advance: "Every check passed. Move to the next stage.", probe: "One thing to test in the interview before moving on.", unlikely: "Two or more checks missed. Only advance if the work sample is exceptional." }[sig.verdict];
+      return `<div class="box"><h4>Screen signal · ${esc(seat.name)}</h4>
+        <p>${signalBadge(sig)} ${say}${sig.flagged ? " Reliability flags are present, so treat the personality part with care." : ""}${sig.partial ? " <span class=\"muted\">* taken before v2: some checks missing.</span>" : ""}</p>
+        <table class="cal" style="margin-top:8px"><tr><th>Check</th><th>Result</th><th>Target</th><th></th></tr>
+        ${sig.checks.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.value)}</td><td class="muted">${esc(c.target)}</td><td class="st-${c.status}">${c.status === "pass" ? "✓ pass" : c.status === "miss" ? "✕ miss" : "–"}</td></tr>`).join("")}</table>
+        <p class="muted" style="margin-top:8px">${esc(seat.read)}</p></div>`;
+    }
+    function cultureHTML(p) {
+      const c = p.culture, ref = D.reference;
+      if (!c) return "";
+      const rows = Object.entries(c.byValue).filter(([, v]) => v != null).map(([k, v]) =>
+        `<tr><td>${esc(ref.values[k].name)}</td><td class="num" style="color:${v < 50 ? "#ff8b84" : v < 70 ? "#f0a828" : "var(--lime)"}">${v}%</td><td><div class="bar"><i style="width:${v}%"></i></div></td></tr>`).join("");
+      const weak = c.items.filter(i => i.missed).map(i => {
+        const sc = ref.scenarios.find(x => x.id === i.id);
+        return `<div class="sc"><div class="q">${esc(ref.values[i.value].name)} · ${esc(sc.prompt)}</div>
+          <div>Most likely: ${esc(sc.options[i.most].t)}</div><div>Least likely: ${esc(sc.options[i.least].t)}</div>
+          <div class="probe">Ask: ${esc(sc.probe)}</div></div>`;
+      }).join("");
+      return `<div class="box"><h4>Culture · ${c.pct}% (${c.score}/${c.max})</h4>
+        <table class="cal">${rows}</table>
+        ${weak ? `<h4 style="margin-top:14px;color:#f0a828">Answers to probe</h4>${weak}` : `<p class="muted" style="margin-top:8px">No weak answers.</p>`}</div>`;
+    }
+    function peopleHTML(p) {
+      const pr = p.people, ref = D.reference;
+      if (!pr) return "";
+      const col = pr.pct < 60 ? "#ff8b84" : pr.pct < 70 ? "#f0a828" : "var(--lime)";
+      const weak = pr.items.filter(i => i.missed).map(i => {
+        const sc = ref.scenarios.find(x => x.id === i.id);
+        const best = sc.options.find(o => o.e === 3);
+        return `<div class="sc"><div class="q">${esc(sc.prompt)}</div>
+          <div>Most likely: ${esc(sc.options[i.most].t)}</div><div>Least likely: ${esc(sc.options[i.least].t)}</div>
+          <div class="muted">Strongest answer: ${esc(best.t)}</div>
+          <div class="probe">Ask: ${esc(sc.probe)}</div></div>`;
+      }).join("");
+      return `<div class="box"><h4>People read · <span style="color:${col}">${pr.pct}%</span> (${pr.score}/${pr.max})</h4>
+        <p class="muted">${esc(ref.skills.people.desc)} Measured on ${pr.items.length} creator situations, not self-reported. The strongest answer names the feeling, tells the truth and moves to a next step.</p>
+        ${weak ? `<h4 style="margin-top:14px;color:#f0a828">Answers to probe</h4>${weak}` : `<p style="margin-top:8px">No weak answers.</p>`}</div>`;
+    }
+    function detailCheckHTML(p) {
+      const d = p.detailCheck;
+      if (!d) return "";
+      return `<div class="box"><h4>Detail check · ${d.pct}%</h4>
+        <div class="kv"><div><b>${d.hits}/${d.total}</b>Errors found</div><div><b style="${d.falseAlarms ? "color:#f0a828" : ""}">${d.falseAlarms}</b>Correct lines flagged</div><div><b>${d.seconds ? fmtS(d.seconds) : "–"}</b>Time used${d.timedOut ? " (ran out)" : ""}</div></div>
+        ${d.missed.length ? `<p style="margin-top:10px">Missed: ${d.missed.map(esc).join(" · ")}</p>` : `<p style="margin-top:10px">Found every error.</p>`}</div>`;
+    }
+    function prefsHTML(p) {
+      const pr = p.prefs, ref = D.reference;
+      if (!pr) return "";
+      const types = (ref.prefSets && ref.prefSets[pr.set || "default"]) || ref.prefTypes;
+      const rows = Object.entries(pr.wins).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+        `<tr><td>${esc(types[k].name)}<div class="muted">${esc(types[k].desc)}</div></td><td class="num">${v}/8</td><td><div class="bar"><i style="width:${v / 8 * 100}%"></i></div></td></tr>`).join("");
+      if (pr.set === "creator") {
+        const pp = pr.peoplePull, po = pr.peoplePullOf;
+        const say = pp <= 4 ? "Mostly picks desk work over people work. Would rather build the tracker than talk to the creator." : pp <= 6 ? "Split between people work and desk work. Ask which part of the week they'd give away first." : pp >= 11 ? "Almost always picks people work. Check who keeps the tracker and payouts accurate." : "Chooses coaching and recruiting over desk work most of the time. What this seat needs.";
+        return `<div class="box"><h4>What they'd rather do</h4>
+          <table class="cal">${rows}</table>
+          <p style="margin-top:10px"><strong>People pull ${pp}/${po}.</strong> ${say}</p>
+          <p class="muted" style="margin-top:6px">People pull = how often coaching or recruiting beat content, analysis or structure. Forced choice: shows what they want more of, not how good they are. Don't compare these counts between two people.</p></div>`;
+      }
+      const pull = pr.producerPull, of = pr.producerPullOf;
+      const pullSay = pull <= 1 ? "Almost always picks the timeline. Wants to make, not to think or own. Producer path is a stretch." : pull >= of ? "Never picked hands-on making. May not want to edit at volume." : pull >= 4 ? "Leans toward ideas and ownership but still likes making. Producer material." : "Likes making first, with some pull toward ideas and ownership. Can grow into producer with training.";
+      return `<div class="box"><h4>What they'd rather do</h4>
+        <table class="cal">${rows}</table>
+        <p style="margin-top:10px"><strong>Producer pull ${pull}/${of}.</strong> ${pullSay}</p>
+        <p class="muted" style="margin-top:6px">Forced choice: shows what they want more of, not how good they are. Don't compare these counts between two people.</p></div>`;
+    }
+    const fmtS = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+
+    function readoutHTML(p) {
+      const r = p.readout;
+      if (!r || r.pending) return `<div class="box"><h4>AI readout</h4><p class="muted">Generating… refresh in ~30 seconds.</p></div>`;
+      if (r.error) return `<div class="box"><h4>AI readout</h4><p class="flag">Failed: ${esc(r.error)}. Use Regenerate.</p></div>`;
+      const list = a => `<ul>${(a || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+      return `
+        <div class="box"><h4>AI readout</h4><p style="font-weight:700;color:var(--lime);margin-bottom:6px">${esc(r.headline)}</p><p>${esc(r.summary)}</p></div>
+        <div class="box"><h4>Strengths</h4>${list(r.strengths)}</div>
+        <div class="box"><h4>Risks</h4>${list(r.risks)}</div>
+        <div class="box"><h4>How to manage them</h4>${list(r.how_to_manage)}</div>
+        <div class="box"><h4>How to communicate</h4><p>${esc(r.communication)}</p></div>
+        <div class="box"><h4>Interview probes</h4>${list(r.interview_probes)}</div>`;
+    }
+
+    // Where this result was posted (Manatal note, ClickUp comment).
+    function syncHTML(p) {
+      if (p.mode !== "candidate" || EXAMPLE) return "";
+      const i = p.integrations || {};
+      const say = (name, x) => {
+        const st = x?.status;
+        const txt = st === "sent" ? `<span class="st-pass">posted${x.updated ? " (updated)" : ""}</span>`
+          : st === "not_found" ? `<span class="st-miss">no match for this ${name === "Manatal" ? "email" : "name or email"}</span>`
+          : st === "error" ? `<span class="st-miss">failed (${esc(x.error || "error")})</span>`
+          : st === "off" ? `<span class="st-na">not connected</span>` : `<span class="st-na">not sent yet</span>`;
+        return `${name}: ${txt}`;
+      };
+      return `<div class="box"><h4>Manatal &amp; ClickUp</h4>
+        <p>${say("Manatal", i.manatal)} · ${say("ClickUp", i.clickup)}${i.at ? ` <span class="muted">· ${new Date(i.at).toLocaleString()}</span>` : ""}</p>
+        <div class="acts"><button id="sync">Send to Manatal &amp; ClickUp</button></div>
+        <p class="muted" style="margin-top:8px">This happens by itself when a candidate finishes. Use the button after you change the seat, or once the candidate has been added to Manatal or ClickUp. Sending again updates the same note.</p></div>`;
+    }
+
+    function detailHTML(p) {
+      const d = p.derived, a = d.adaptation, rs = p.reasoning || {};
+      const seatOpts = Object.entries(D.seats).map(([id, s]) => `<option value="${id}" ${p.seat === id ? "selected" : ""}>${esc(s.name)}</option>`).join("");
+      return `
+      <div class="pd" id="pd">
+        <h3>${esc(p.name)}</h3>
+        <div class="muted">${esc(p.email)} · ${p.mode === "team" ? "Team: " + esc(p.currentRole || "") : "Applied: " + esc(p.roleTitle || p.roleId || "direct link")} · ${new Date(p.submittedAt).toLocaleString()}</div>
+        ${p.attempts > 1 ? `<p class="flag" style="margin-top:8px">This person took the test ${p.attempts} times; this is attempt ${p.attempt}. Use the first attempt for reasoning and the detail check: the timed parts get easier on a retake.</p>` : ""}
+        ${p.flags?.length ? `<div class="box" style="margin-top:12px;border-color:#6b4a12"><h4 style="color:#f0a828">Reliability flags</h4><ul>${p.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>` : ""}
+        <div class="cols">
+          <div>
+            ${signalHTML(p)}
+            <div class="box"><h4>Profile</h4>${chart(p)}</div>
+            <div class="box kv">
+              <div><b>${d.display.logic10 ?? "–"}/10</b>Logic</div>
+              <div><b style="${d.display.ingenuity10 > 8 ? "color:#f0a828" : ""}">${d.display.ingenuity10 ?? "–"}/10</b>Ingenuity</div>
+              <div><b>${d.display.team10 ?? "–"}${d.display.team10 ? "/10" : ""}</b>Team</div>
+              <div><b>${rs.correct ?? "–"}/${rs.total ?? 14}</b>Reasoning${rs.seconds ? ` · ${Math.round(rs.seconds / 60)}m` : ""}${rs.timedOut ? " (timed out)" : ""}</div>
+              <div><b style="color:${a.level === "high" ? "#d0342c" : a.level === "moderate" ? "#f0a828" : "var(--lime)"}">${a.strain}</b>Adaptation strain (${a.level})</div>
+            </div>
+            <div class="box"><h4>Fit for seat</h4>
+              <div class="acts" style="margin:0 0 10px"><select id="seat" ${EXAMPLE ? "disabled" : ""}><option value="">— no seat —</option>${seatOpts}</select></div>
+              ${d.fit ? `<p>${fitBadge(d.fit)} ${d.fit.misses.length ? "" : "· matches the target pattern"}</p>${d.fit.misses.length ? `<ul style="margin-top:8px">${d.fit.misses.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}` : `<p class="muted">Pick a seat to score fit.</p>`}
+            </div>
+            <div class="box"><h4>Best-fit seats</h4>
+              <table class="cal">${d.allFits.map(f => `<tr><td>${esc(f.seatName)}</td><td>${fitBadge(f)}</td></tr>`).join("")}</table>
+            </div>
+            <div class="box"><h4>Gaps: role self minus natural self</h4>
+              <table class="cal">${Object.entries(a.gaps).map(([t, g]) => `<tr><td>${D.traitLabels[t].name}</td><td class="num" style="color:${Math.abs(g) >= 1 ? "#f0a828" : "#9a9a94"}">${sgn(g)}</td><td class="muted">${Math.abs(g) >= 1 ? (g > 0 ? "forcing it up" : "holding it down") : ""}</td></tr>`).join("")}</table>
+            </div>
+          </div>
+          <div>${peopleHTML(p)}${detailCheckHTML(p)}${cultureHTML(p)}${prefsHTML(p)}${readoutHTML(p)}${syncHTML(p)}</div>
+        </div>
+        <div class="box" ${EXAMPLE ? "hidden" : ""}><h4>Notes</h4><textarea class="notes" id="notes">${esc(p.notes || "")}</textarea>
+          <div class="acts">
+            <button id="save-notes">Save notes</button>
+            ${p.mode === "team" ? `<span class="muted" style="align-self:center">Top performer?</span>
+              <button data-tp="true" class="${p.topPerformer === true ? "on" : ""}">Yes</button>
+              <button data-tp="false" class="${p.topPerformer === false ? "on" : ""}">No</button>
+              <button data-tp="null" class="${p.topPerformer == null ? "on" : ""}">Unsure</button>` : ""}
+            <button id="regen">Regenerate readout</button>
+            <button class="danger" id="del">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function rowHTML(p) {
+      const d = p.derived;
+      return `<div class="p-row" data-key="${esc(p.key)}">
+        <div><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.email)}${p.attempts > 1 ? ` · <span class="flag">attempt ${p.attempt} of ${p.attempts}</span>` : ""}</div></div>
+        <div><div>${esc(p.mode === "team" ? p.currentRole || "Team" : p.roleTitle || p.roleId || "Direct link")}</div><div class="sub">${p.seat ? esc(D.seats[p.seat]?.name || p.seat) : "no seat"}${p.topPerformer === true ? " · ⭐ top performer" : ""}</div></div>
+        <div>${signalBadge(d.signal)}</div>
+        <div>${fitBadge(d.fit)}</div>
+        <div class="mini"><span>Reason ${p.reasoning?.correct ?? "–"}/${p.reasoning?.total ?? 14}</span><span>Detail ${p.detailCheck ? p.detailCheck.pct + "%" : "–"}</span><span>Culture ${p.culture ? p.culture.pct + "%" : "–"}</span>${p.people ? `<span>People ${p.people.pct}%</span>` : ""}${p.prefs ? (p.prefs.set === "creator" ? `<span>People pull ${p.prefs.peoplePull}/${p.prefs.peoplePullOf}</span>` : `<span>Pull ${p.prefs.producerPull}/${p.prefs.producerPullOf}</span>`) : ""}</div>
+        <div class="sub">${p.flags?.length ? `<span class="flag">⚠ ${p.flags.length} flag${p.flags.length > 1 ? "s" : ""}</span>` : new Date(p.submittedAt).toLocaleDateString()}</div>
+      </div>`;
+    }
+
+    // ---------- calibration ----------
+    function calibrationHTML() {
+      const team = D.profiles.filter(p => p.mode === "team" && p.derived.z.drive != null);
+      const traits = D.traits;
+      const zcell = v => `<td class="num" style="color:${v == null ? "#666" : v >= 1 ? "var(--lime)" : v <= -1 ? "#8fb0ff" : "#d8d8d0"}">${sgn(v)}</td>`;
+      const bySeat = {};
+      team.filter(p => p.topPerformer === true && p.seat && D.seats[p.seat]).forEach(p => (bySeat[p.seat] = bySeat[p.seat] || []).push(p));
+      const suggestions = Object.entries(bySeat).map(([seat, ps]) => {
+        const rows = D.core.map(t => {
+          const vs = ps.map(p => p.derived.shape[t]);
+          const lo = Math.min(...vs) - 0.5, hi = Math.max(...vs) + 0.5;
+          const cur = D.seats[seat].shape[t];
+          return `<tr><td>${D.traitLabels[t].name}</td><td class="num">${cur ? cur.join(" … ") : "–"}</td><td class="num" style="color:var(--lime)">${lo.toFixed(1)} … ${hi.toFixed(1)}</td></tr>`;
+        }).join("");
+        return `<div class="box"><h4>${esc(D.seats[seat].name)} · from ${ps.length} top performer${ps.length > 1 ? "s" : ""}</h4>
+          <table class="cal"><tr><th>Trait (vs own line)</th><th>Current target</th><th>Suggested (their range ±0.5)</th></tr>${rows}</table></div>`;
+      }).join("");
+      return `
+        ${keyCheckHTML()}
+        <p class="note">Everyone on the team takes the profile, then mark each person as a top performer or not. If a pattern shows up (like his underperforming account managers all being low Drive), the seat targets get rewritten from the people who actually win. Suggested ranges need 2+ top performers per seat to mean much. Send them to Claude to update the seat targets in <code>netlify/functions/lib/profile.mjs</code>.</p>
+        <div class="box"><h4>Team (${team.length})</h4>
+          ${team.length ? `<table class="cal"><tr><th>Name</th><th>Role</th><th>Top?</th>${D.core.map(t => `<th>${D.traitLabels[t].name}</th>`).join("")}<th>Logic</th><th>Ingenuity</th><th>Team</th><th>Strain</th><th>Reasoning</th><th>Detail</th><th>Culture</th></tr>
+          ${team.map(p => `<tr data-key="${esc(p.key)}" class="cal-row" style="cursor:pointer"><td>${esc(p.name)}</td><td>${esc(p.currentRole || "")}</td><td>${p.topPerformer === true ? "⭐" : p.topPerformer === false ? "✕" : "?"}</td>
+            ${D.core.map(t => zcell(p.derived.shape?.[t])).join("")}
+            <td class="num">${p.derived.display.logic10}/10</td><td class="num">${p.derived.display.ingenuity10}/10</td><td class="num">${p.derived.display.team10 ?? "–"}</td>
+            <td class="num">${p.derived.adaptation.strain}</td><td class="num">${p.reasoning?.correct}/${p.reasoning?.total}</td>
+            <td class="num">${p.detailCheck ? p.detailCheck.pct + "%" : "–"}</td><td class="num">${p.culture ? p.culture.pct + "%" : "–"}</td></tr>`).join("")}</table>
+          <p class="muted" style="margin-top:8px">Core traits are shown against each person's own line (lean units), the same way the chart and seat targets read them.</p>`
+          : `<p class="muted">No team profiles yet. Send the team link above.</p>`}
+        </div>
+        ${suggestions || `<p class="note">Seat suggestions appear once team members have a seat and are marked ⭐ top performer.</p>`}`;
+    }
+
+    // Where do the people who set the culture disagree with the answer key?
+    function keyCheckHTML() {
+      const ref = D.reference, team = D.profiles.filter(p => p.mode === "team" && p.culture);
+      if (!team.length) return `<div class="box"><h4>Culture answer key</h4><p class="muted">The key for the situations is a draft. When the founders or team leads take the test through the team link, this box shows every situation where their answer differs from the key, so the key can be corrected before it's trusted.</p></div>`;
+      const rows = ref.scenarios.filter(sc => team.some(p => [...p.culture.items, ...(p.people?.items || [])].some(i => i.id === sc.id))).map(sc => {
+        const best = sc.options.findIndex(o => o.e === 3), worst = sc.options.findIndex(o => o.e === 0);
+        const diffs = team.map(p => { const it = [...p.culture.items, ...(p.people?.items || [])].find(i => i.id === sc.id); return it && (it.most !== best || it.least !== worst) ? `${esc(p.name)}: most = "${esc(sc.options[it.most].t)}"${it.least !== worst ? `, least = "${esc(sc.options[it.least].t)}"` : ""}` : null; }).filter(Boolean);
+        return `<div class="sc"><div class="q">${esc(sc.value ? ref.values[sc.value].name : ref.skills.people.name)} · ${esc(sc.prompt)}</div><div>Key says best: ${esc(sc.options[best].t)}</div><div>Key says worst: ${esc(sc.options[worst].t)}</div>${diffs.length ? diffs.map(d => `<div class="probe">${d}</div>`).join("") : `<div class="muted">Team agrees with the key.</div>`}</div>`;
+      }).join("");
+      return `<details class="box"><summary>Culture answer key vs the team's own answers (${team.length})</summary>${rows}</details>`;
+    }
+
+    // Read-only demo: one report, or a list of made-up candidates that open on click.
+    function renderExample() {
+      const single = EXAMPLE !== "list";
+      document.body.classList.add("ex");
+      root.innerHTML = `<div class="admin-wrap ${single ? "ex-single" : ""}">
+        ${single ? "" : `<div class="admin-head"><h1>Work-Style Profiles</h1></div>`}
+        <p class="ex-note">${single ? "Example result. A made-up candidate, scored by the real test." : "Demo data. Four made-up candidates, scored by the real test. Click a row to open the result."}</p>
+        <div id="list">${single ? detailHTML(D.profiles[0]) : D.profiles.map(p => rowHTML(p) + (openKey === p.key ? detailHTML(p) : "")).join("")}</div></div>`;
+      root.querySelectorAll(".p-row").forEach(r => r.onclick = () => { openKey = openKey === r.dataset.key ? null : r.dataset.key; renderExample(); });
+    }
+
+    function render() {
+      const list = D.profiles.filter(p => p.mode === tab && (!search || (p.name + p.email).toLowerCase().includes(search.toLowerCase())));
+      const nC = D.profiles.filter(p => p.mode === "candidate").length, nT = D.profiles.filter(p => p.mode === "team").length;
+      const origin = location.origin;
+      root.innerHTML = `
+      <div class="admin-wrap">
+        <div class="admin-head">
+          <h1>Work-Style Profiles</h1>
+          <div class="admin-controls">
+            <input id="search" placeholder="Search name/email…" value="${esc(search)}" />
+            <a class="btn ghost" href="/guide.html" style="color:var(--lime);border-color:#444442;padding:8px 16px;font-size:13px">How to read these</a>
+            <a class="btn ghost" href="/admin.html" style="color:var(--paper);border-color:#444442;padding:8px 16px;font-size:13px">Applications</a>
+            <button class="btn ghost" id="refresh" style="color:var(--paper);border-color:#444442;padding:8px 16px;font-size:13px">Refresh</button>
+          </div>
+        </div>
+        <div class="linkbox" style="margin-bottom:8px">Team link: <code>${origin}/profile.html?mode=team</code> <button class="btn ghost" data-copy="${origin}/profile.html?mode=team" style="color:var(--paper);border-color:#444442;padding:5px 12px;font-size:12px">Copy</button></div>
+        <div class="linkbox" style="margin-bottom:8px">Candidate link for a role that isn't on the careers site:
+          <select id="link-seat">${Object.entries(D.seats).map(([id, st]) => `<option value="${id}" ${linkSeat === id ? "selected" : ""}>${esc(st.name)}</option>`).join("")}</select>
+          <input id="link-title" placeholder="Role title shown to the candidate" value="${esc(linkTitle)}" style="min-width:230px" />
+          <button class="btn ghost" id="link-copy" style="color:var(--paper);border-color:#444442;padding:5px 12px;font-size:12px">Copy link</button></div>
+        <div class="linkbox" style="margin-bottom:16px">Careers-site applicants get their link automatically on the application thank-you screen. A Creator Manager link shows the creator version of Parts 3 and 4.</div>
+        <p class="note">Norms: <strong>${D.norms.source === "own-pool" ? `own candidate pool (n=${D.norms.n})` : D.norms.source === "blended" ? `defaults blended with our own pool (${D.norms.n} clean candidate profiles)` : `provisional defaults (${D.norms.n} clean candidate profiles so far)`}</strong>${D.norms.source !== "own-pool" ? ` · fully our own pool at 100` : ""}. The signal never rejects anyone by itself: <strong>advance</strong> = every check passed, <strong>probe</strong> = one thing to test in the interview, <strong>unlikely</strong> = two or more misses. Personality is self-reported; reasoning, detail check and culture are measured.</p>
+        <div class="tabs">
+          <button data-tab="candidate" class="${tab === "candidate" ? "on" : ""}">Candidates (${nC})</button>
+          <button data-tab="team" class="${tab === "team" ? "on" : ""}">Team (${nT})</button>
+          <button data-tab="calibration" class="${tab === "calibration" ? "on" : ""}">Calibration</button>
+        </div>
+        <div id="list">${tab === "calibration" ? calibrationHTML() :
+          (list.length ? list.map(p => rowHTML(p) + (openKey === p.key ? detailHTML(p) : "")).join("") : `<p style="color:#9a9a94;padding:30px 0">No profiles yet.</p>`)}</div>
+      </div>`;
+
+      root.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; openKey = null; render(); });
+      root.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => { navigator.clipboard?.writeText(b.dataset.copy); b.textContent = "Copied"; });
+      const ls = document.getElementById("link-seat"), lt = document.getElementById("link-title"), lc = document.getElementById("link-copy");
+      ls.onchange = () => { linkSeat = ls.value; };
+      lt.oninput = () => { linkTitle = lt.value; };
+      lc.onclick = () => {
+        const q = new URLSearchParams({ seat: linkSeat }); if (linkTitle.trim()) q.set("title", linkTitle.trim());
+        navigator.clipboard?.writeText(`${origin}/profile.html?${q}`); lc.textContent = "Copied";
+      };
+      document.getElementById("refresh").onclick = load;
+      const s = document.getElementById("search");
+      s.oninput = () => { search = s.value; const pos = s.selectionStart; render(); const n = document.getElementById("search"); n.focus(); n.setSelectionRange(pos, pos); };
+      root.querySelectorAll(".p-row").forEach(r => r.onclick = () => { openKey = openKey === r.dataset.key ? null : r.dataset.key; render(); });
+      root.querySelectorAll(".cal-row").forEach(r => r.onclick = () => { tab = "team"; openKey = r.dataset.key; render(); });
+      bindDetail(D.profiles.find(p => p.key === openKey));
+    }
+
+    function bindDetail(p) {
+      const el = document.getElementById("pd");
+      if (!el || !p) return;
+      const upd = async (body) => { await api("POST", { key: p.key, ...body }); await load(); };
+      document.getElementById("seat").onchange = e => upd({ seat: e.target.value || null });
+      document.getElementById("save-notes").onclick = () => upd({ notes: document.getElementById("notes").value });
+      el.querySelectorAll("[data-tp]").forEach(b => b.onclick = () => upd({ topPerformer: JSON.parse(b.dataset.tp) }));
+      document.getElementById("regen").onclick = () => upd({ action: "readout" });
+      const sync = document.getElementById("sync");
+      if (sync) sync.onclick = async () => { sync.disabled = true; sync.textContent = "Sending…"; try { await upd({ action: "sync" }); } catch { sync.disabled = false; sync.textContent = "Failed, try again"; } };
+      document.getElementById("del").onclick = async () => {
+        if (!confirm(`Delete ${p.name}'s profile? This can't be undone.`)) return;
+        await api("DELETE", { key: p.key }); openKey = null; await load();
+      };
+    }
+
+    if (PIN) load(); else gate();
+  </script>
+</body>
+</html>

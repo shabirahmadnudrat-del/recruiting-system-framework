@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply — Your Company</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script src="/assets/site.js"></script>
+  <script src="/assets/pixel.js"></script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/" class="wordmark" data-site="name">Your Company</a>
+      <span class="nav-tag">Application</span>
+    </div>
+  </nav>
+
+  <div class="apply-shell">
+    <div class="progress"><div id="progress-fill" style="width:0%"></div></div>
+    <div id="stage"></div>
+  </div>
+
+  <script src="/assets/jobs.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const job = (window.JOBS || []).find(j => j.id === params.get("role"));
+    const stage = document.getElementById("stage");
+    const fill = document.getElementById("progress-fill");
+
+    if (!job) {
+      stage.innerHTML = '<div class="done-card"><h2>Role not found</h2><p>This role doesn\'t exist or has been closed.</p><a class="btn dark" href="/">See open roles</a></div>';
+      throw new Error("no role");
+    }
+
+    if (window.trackEvent) trackEvent("InitiateCheckout", { content_name: job.title, content_category: "job_application" });
+
+    // state
+    const quizAnswers = {};   // questionId -> label or [labels] or text
+    let quizScore = 0;
+    let step = 0;             // 0..quiz.length-1 = quiz, then video brief, then form
+    const hasBrief = !!job.videoBrief;
+    const totalSteps = job.quiz.length + (hasBrief ? 2 : 1);
+
+    function setProgress() {
+      fill.style.width = Math.round((step / totalSteps) * 100) + "%";
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function renderQuiz() {
+      setProgress();
+      const q = job.quiz[step];
+      let inner = `
+        <div class="step-label">${esc(job.title)} — Question ${step + 1} of ${job.quiz.length}</div>
+        <div class="q-title">${esc(q.question)}</div>`;
+
+      if (q.type === "single") {
+        inner += q.options.map((o, i) => `
+          <label class="opt" data-i="${i}">
+            <input type="radio" name="q" value="${i}" ${quizAnswers[q.id] === o.label ? "checked" : ""} />${esc(o.label)}
+          </label>`).join("");
+      } else if (q.type === "multi") {
+        const sel = quizAnswers[q.id] || [];
+        inner += q.options.map((o, i) => `
+          <label class="opt" data-i="${i}">
+            <input type="checkbox" name="q" value="${i}" ${sel.includes(o.label) ? "checked" : ""} />${esc(o.label)}
+          </label>`).join("");
+      } else {
+        inner += `<textarea class="f-input" id="q-text" placeholder="Type your answer…">${esc(quizAnswers[q.id] || "")}</textarea>`;
+      }
+
+      inner += `
+        <div class="err" id="err">Please answer to continue.</div>
+        <div class="nav-btns">
+          <button class="btn ghost" id="back" ${step === 0 ? "style='visibility:hidden'" : ""}>← Back</button>
+          <button class="btn" id="next">Continue →</button>
+        </div>`;
+      stage.innerHTML = inner;
+
+      stage.querySelectorAll(".opt input").forEach(inp => {
+        inp.addEventListener("change", () => {
+          if (q.type === "single") {
+            stage.querySelectorAll(".opt").forEach(o => o.classList.remove("selected"));
+            inp.closest(".opt").classList.add("selected");
+          } else {
+            inp.closest(".opt").classList.toggle("selected", inp.checked);
+          }
+        });
+        if (inp.checked) inp.closest(".opt").classList.add("selected");
+      });
+
+      document.getElementById("back").onclick = () => { step--; renderQuiz(); };
+      document.getElementById("next").onclick = () => {
+        const err = document.getElementById("err");
+        if (q.type === "single") {
+          const sel = stage.querySelector(".opt input:checked");
+          if (!sel) { err.style.display = "block"; return; }
+          quizAnswers[q.id] = q.options[+sel.value].label;
+        } else if (q.type === "multi") {
+          const sels = [...stage.querySelectorAll(".opt input:checked")];
+          if (!sels.length) { err.style.display = "block"; return; }
+          quizAnswers[q.id] = sels.map(s => q.options[+s.value].label);
+        } else {
+          const t = document.getElementById("q-text").value.trim();
+          if (!t) { err.style.display = "block"; return; }
+          quizAnswers[q.id] = t;
+        }
+        step++;
+        step < job.quiz.length ? renderQuiz() : (hasBrief ? renderBrief() : renderForm());
+      };
+    }
+
+    function renderBrief() {
+      step = job.quiz.length;
+      setProgress();
+      const b = job.videoBrief;
+      stage.innerHTML = `
+        <div class="step-label">${esc(job.title)} — One thing before the form</div>
+        <div class="q-title">${esc(b.title)}</div>
+        <p style="color:#3d3d38;font-size:16px;line-height:1.6;margin-bottom:18px">${esc(b.intro)}</p>
+        <ol style="padding-left:22px;display:flex;flex-direction:column;gap:12px;color:#3d3d38;font-size:16px;line-height:1.5">
+          ${b.questions.map(q => `<li><strong>${esc(q)}</strong></li>`).join("")}
+        </ol>
+        <div style="margin-top:22px;background:#fff3f2;border:2px solid var(--danger);border-radius:12px;padding:14px 18px;font-weight:700;color:var(--danger)">
+          ⚠️ ${esc(b.warning)}
+        </div>
+        <div class="nav-btns">
+          <button class="btn ghost" id="back">← Back</button>
+          <button class="btn" id="next">I have my video link — continue →</button>
+        </div>`;
+      document.getElementById("back").onclick = () => { step = job.quiz.length - 1; renderQuiz(); };
+      document.getElementById("next").onclick = () => { step = job.quiz.length + 1; renderForm(); };
+    }
+
+    function renderForm() {
+      setProgress();
+      let inner = `
+        <div class="step-label">${esc(job.title)} — Final step</div>
+        <div class="q-title">Almost there. Tell us who you are.</div>
+        <form id="app-form" novalidate>`;
+      for (const f of job.form) {
+        inner += `<label class="f-label" for="f-${f.id}">${esc(f.label)}${f.required ? ' <span class="req">*</span>' : ""}</label>`;
+        if (f.type === "textarea") {
+          inner += `<textarea class="f-input" id="f-${f.id}" ${f.required ? "required" : ""}></textarea>`;
+        } else if (f.type === "select") {
+          inner += `<select class="f-input" id="f-${f.id}" ${f.required ? "required" : ""}>
+            <option value="">Select…</option>
+            ${(f.options || []).map(o => `<option>${esc(o)}</option>`).join("")}
+          </select>`;
+        } else {
+          inner += `<input class="f-input" id="f-${f.id}" type="${f.type}" ${f.required ? "required" : ""} />`;
+        }
+      }
+      inner += `
+        <div class="err" id="err">Please fill in all required fields (valid email/links).</div>
+        <div class="nav-btns">
+          <button type="button" class="btn ghost" id="back">← Back</button>
+          <button type="submit" class="btn" id="submit-btn">Submit application</button>
+        </div>
+        </form>`;
+      stage.innerHTML = inner;
+
+      document.getElementById("back").onclick = () => {
+        hasBrief ? renderBrief() : (step = job.quiz.length - 1, renderQuiz());
+      };
+
+      document.getElementById("app-form").onsubmit = async (e) => {
+        e.preventDefault();
+        const err = document.getElementById("err");
+        const form = e.target;
+        if (!form.checkValidity()) { err.style.display = "block"; form.reportValidity(); return; }
+        err.style.display = "none";
+
+        const fields = {};
+        for (const f of job.form) fields[f.id] = document.getElementById("f-" + f.id).value.trim();
+
+        // score the quiz
+        quizScore = 0;
+        let maxScore = 0;
+        for (const q of job.quiz) {
+          if (q.type === "single") {
+            maxScore += Math.max(...q.options.map(o => o.score || 0));
+            const chosen = q.options.find(o => o.label === quizAnswers[q.id]);
+            if (chosen) quizScore += chosen.score || 0;
+          }
+        }
+
+        const payload = {
+          roleId: job.id,
+          roleTitle: job.title,
+          quiz: job.quiz.map(q => ({ id: q.id, question: q.question, answer: quizAnswers[q.id] })),
+          score: quizScore,
+          maxScore,
+          fields,
+          submittedAt: new Date().toISOString()
+        };
+
+        const btn = document.getElementById("submit-btn");
+        btn.disabled = true; btn.textContent = "Submitting…";
+        try {
+          const res = await fetch("/api/apply", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("bad status " + res.status);
+          if (window.trackEvent) trackEvent("Lead", { content_name: job.title, content_category: "job_application" });
+          renderDone(fields);
+        } catch (e2) {
+          btn.disabled = false; btn.textContent = "Submit application";
+          err.textContent = "Something went wrong submitting — please try again.";
+          err.style.display = "block";
+        }
+      };
+    }
+
+    function renderDone(fields) {
+      fill.style.width = "100%";
+      const q = new URLSearchParams({ role: job.id, title: job.title, name: fields?.name || "", email: fields?.email || "" });
+      stage.innerHTML = `
+        <div class="done-card">
+          <div class="big">🎯</div>
+          <h2>Application received.</h2>
+          <p>Thanks for applying for <strong>${esc(job.title)}</strong>. One last step: a 30-minute work-style profile. Applications without it aren't reviewed.</p>
+          <a class="btn dark" href="/profile.html?${q.toString()}">Take the profile now</a>
+          <p style="margin-top:14px;font-size:13px">Can't do it now? Bookmark that button's link and finish within 48 hours.</p>
+        </div>`;
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>

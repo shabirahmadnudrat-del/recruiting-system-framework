@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Applications — Recruiting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script src="/assets/site.js"></script>
+</head>
+<body class="admin-body">
+  <div id="root"></div>
+
+  <script>
+    const STATUSES = ["new", "reviewed", "shortlist", "contacted", "hired", "rejected"];
+    const root = document.getElementById("root");
+    let PIN = null;
+    let APPS = [];
+    let PROFILES = [];
+    let openKey = null;
+    let filterRole = "all";
+    let filterStatus = "all";
+    let search = "";
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function gate(msg) {
+      root.innerHTML = `
+        <div class="pin-gate">
+          <h1>Recruiting</h1>
+          <input id="pin" type="password" inputmode="numeric" placeholder="PIN" autofocus />
+          <button class="btn" id="go" style="width:100%">Enter</button>
+          <p style="color:#9a9a94;font-size:13px;margin-top:10px">${esc(msg || "")}</p>
+        </div>`;
+      const tryPin = () => {
+        PIN = document.getElementById("pin").value.trim();
+        load();
+      };
+      document.getElementById("go").onclick = tryPin;
+      document.getElementById("pin").addEventListener("keydown", e => { if (e.key === "Enter") tryPin(); });
+    }
+
+    async function api(method, body) {
+      const res = await fetch("/api/applications", {
+        method,
+        headers: { "x-admin-pin": PIN, ...(body ? { "Content-Type": "application/json" } : {}) },
+        ...(body ? { body: JSON.stringify(body) } : {})
+      });
+      if (res.status === 401) { sessionStorage.removeItem("adminpin"); gate("Wrong PIN."); throw new Error("401"); }
+      if (!res.ok) throw new Error("api " + res.status);
+      return res.json();
+    }
+
+    async function load() {
+      try {
+        root.innerHTML = '<div class="pin-gate"><h1>Loading…</h1></div>';
+        APPS = await api("GET");
+        try {
+          const pr = await fetch("/api/profiles", { headers: { "x-admin-pin": PIN } });
+          PROFILES = pr.ok ? (await pr.json()).profiles : [];
+        } catch { PROFILES = []; }
+        sessionStorage.setItem("adminpin", PIN);
+        render();
+      } catch (e) {
+        if (e.message !== "401") gate("Couldn't load — try again.");
+      }
+    }
+
+    function visible() {
+      return APPS.filter(a =>
+        (filterRole === "all" || a.roleId === filterRole) &&
+        (filterStatus === "all" || (a.reviewStatus || "new") === filterStatus) &&
+        (!search ||
+          (a.fields?.name || "").toLowerCase().includes(search) ||
+          (a.fields?.email || "").toLowerCase().includes(search))
+      );
+    }
+
+    function exportCSV() {
+      const rows = visible();
+      if (!rows.length) return;
+      const fieldKeys = [...new Set(rows.flatMap(a => Object.keys(a.fields || {})))];
+      const head = ["submittedAt", "role", "status", "score", "rating", ...fieldKeys, "notes"];
+      const csv = [head.join(",")].concat(rows.map(a => {
+        const cells = [
+          a.submittedAt, a.roleTitle, a.reviewStatus || "new",
+          `${a.score}/${a.maxScore}`, a.rating || "",
+          ...fieldKeys.map(k => a.fields?.[k] ?? ""),
+          a.reviewNotes || ""
+        ];
+        return cells.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",");
+      })).join("\n");
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      const el = document.createElement("a");
+      el.href = url; el.download = "applications.csv"; el.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      const roles = [...new Set(APPS.map(a => a.roleId))];
+      const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
+      APPS.forEach(a => { counts[a.reviewStatus || "new"] = (counts[a.reviewStatus || "new"] || 0) + 1; });
+      const rows = visible();
+
+      root.innerHTML = `
+      <div class="admin-wrap">
+        <div class="admin-head">
+          <h1>Applications <span class="mono" style="color:var(--lime);font-size:16px">(${APPS.length})</span></h1>
+          <div class="admin-controls">
+            <input id="search" placeholder="Search name/email…" value="${esc(search)}" />
+            <select id="f-role">
+              <option value="all">All roles</option>
+              ${roles.map(r => `<option value="${esc(r)}" ${filterRole === r ? "selected" : ""}>${esc(APPS.find(a => a.roleId === r)?.roleTitle || r)}</option>`).join("")}
+            </select>
+            <select id="f-status">
+              <option value="all">All statuses</option>
+              ${STATUSES.map(s => `<option ${filterStatus === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+            <a class="btn ghost" href="/profiles.html" style="color:var(--lime);border-color:#444442;padding:8px 16px;font-size:13px">Work-style profiles →</a>
+            <button class="btn ghost" id="csv" style="color:var(--paper);border-color:#444442;padding:8px 16px;font-size:13px">Export CSV</button>
+            <button class="btn ghost" id="refresh" style="color:var(--paper);border-color:#444442;padding:8px 16px;font-size:13px">Refresh</button>
+          </div>
+        </div>
+        <div class="stat-row">
+          ${STATUSES.map(s => `<div class="stat"><div class="n">${counts[s] || 0}</div><div class="l">${s}</div></div>`).join("")}
+        </div>
+        <div id="list">
+          ${rows.length ? rows.map(a => rowHTML(a) + (openKey === a.key ? detailHTML(a) : "")).join("")
+            : '<p style="color:#9a9a94;padding:30px 0">No applications match.</p>'}
+        </div>
+      </div>`;
+
+      document.getElementById("search").oninput = e => { search = e.target.value.toLowerCase(); render(); };
+      document.getElementById("f-role").onchange = e => { filterRole = e.target.value; render(); };
+      document.getElementById("f-status").onchange = e => { filterStatus = e.target.value; render(); };
+      document.getElementById("csv").onclick = exportCSV;
+      document.getElementById("refresh").onclick = load;
+
+      root.querySelectorAll(".app-row").forEach(el => {
+        el.onclick = () => { openKey = openKey === el.dataset.key ? null : el.dataset.key; render(); };
+      });
+      // one-click shortlist / reject straight from the row
+      root.querySelectorAll("[data-quick]").forEach(b => {
+        b.onclick = async (e) => {
+          e.stopPropagation();
+          const a = APPS.find(x => x.key === b.dataset.key);
+          if (!a) return;
+          b.disabled = true; b.textContent = "…";
+          await api("POST", { key: a.key, reviewStatus: b.dataset.quick });
+          a.reviewStatus = b.dataset.quick;
+          render();
+        };
+      });
+      // copy email straight from the row
+      root.querySelectorAll(".copy-btn").forEach(b => {
+        b.onclick = async (e) => {
+          e.stopPropagation();
+          try { await navigator.clipboard.writeText(b.dataset.copy); } catch {}
+          const prev = b.textContent;
+          b.textContent = "copied ✓";
+          setTimeout(() => { b.textContent = prev; }, 1200);
+        };
+      });
+      if (openKey) bindDetail(APPS.find(a => a.key === openKey));
+    }
+
+    function aiBadge(a) {
+      const ai = a.aiReview;
+      if (!ai || ai.error) return "";
+      const color = { shortlist: "#2fae63", maybe: "#f0a828", reject: "#d0342c" }[ai.recommendation] || "#9a9a94";
+      return `<span class="badge" style="background:#141412;border:1px solid ${color};color:${color}" title="${esc(ai.summary || "")}">AI: ${ai.recommendation} ${ai.score}/10</span>`;
+    }
+
+    function rowHTML(a) {
+      const st = a.reviewStatus || "new";
+      return `
+      <div class="app-row" data-key="${esc(a.key)}">
+        <div class="top">
+          <div>
+            <span class="name">${esc(a.fields?.name || "—")}</span>
+            <span class="score-pill" style="margin-left:10px">${a.score}/${a.maxScore}</span>
+            ${a.rating ? `<span style="color:#f0a828;font-size:13px;margin-left:8px">${"★".repeat(a.rating)}</span>` : ""}
+            ${a.autoDecision ? `<span class="badge" style="background:#141412;border:1px solid #55554f;color:#9a9a94;margin-left:8px" title="${esc(a.autoDecision)}">auto</span>` : ""}
+            ${aiBadge(a) ? `<span style="margin-left:8px">${aiBadge(a)}</span>` : ""}
+          </div>
+          <div style="display:flex;gap:6px;align-items:center">
+            ${st !== "shortlist" ? `<button class="quick" data-quick="shortlist" data-key="${esc(a.key)}" title="Shortlist">⭐ Shortlist</button>` : ""}
+            ${st !== "rejected" ? `<button class="quick danger" data-quick="rejected" data-key="${esc(a.key)}" title="Reject">✕ Reject</button>` : ""}
+            <span class="badge ${st}">${st}</span>
+          </div>
+        </div>
+        <div class="sub">
+          ${esc(a.roleTitle)} · ${esc(a.fields?.location || "")} · ${new Date(a.submittedAt).toLocaleString()}
+          &nbsp;·&nbsp; <span class="mono" style="color:#c9c9c2">${esc(a.fields?.email || "")}</span>
+          <button class="copy-btn" data-copy="${esc(a.fields?.email || "")}" title="Copy email">⧉ copy</button>
+        </div>
+      </div>`;
+    }
+
+    function profileLine(a) {
+      const email = (a.fields?.email || "").toLowerCase().trim();
+      const p = PROFILES.find(x => x.email === email && x.mode === "candidate");
+      if (!p) return `<div style="margin-top:10px;font-size:13px;color:#9a9a94">🧭 Work-style profile: not taken yet</div>`;
+      const f = p.derived?.fit;
+      const col = !f ? "#9a9a94" : f.band === "strong" ? "var(--lime)" : f.band === "possible" ? "#f0a828" : "#ff8b84";
+      return `<div style="margin-top:10px;padding:10px 12px;background:#141412;border:1px solid #55554f;border-radius:8px;font-size:13px">🧭 Work-style profile: <strong style="color:${col}">${f ? f.score + "% " + f.band + " fit (" + esc(f.seatName) + ")" : "taken, no seat"}</strong>${p.derived?.signal ? ` · signal: <strong>${p.derived.signal.verdict}</strong>` : ""} · reasoning ${p.reasoning?.correct}/${p.reasoning?.total}${p.detailCheck ? ` · detail ${p.detailCheck.pct}%` : ""}${p.culture ? ` · culture ${p.culture.pct}%` : ""}${p.flags?.length ? ` · <span style="color:#f0a828">⚠ ${p.flags.length} flag(s)</span>` : ""}${p.readout?.headline ? `<div style="color:#c9c9c2;margin-top:4px">${esc(p.readout.headline)}</div>` : ""} <a href="/profiles.html" style="color:var(--lime)">open →</a></div>`;
+    }
+
+    function manatalLine(a) {
+      const m = a.manatal;
+      const txt = !m ? "not sent yet" + ((a.reviewStatus || "new") === "rejected" ? " (rejected applications are not sent)" : "")
+        : m.status === "sent" ? `<strong style="color:var(--lime)">in Manatal</strong>${m.stageSet === "shortlist" ? " · stage Shortlisted" : ""} · synced ${esc((m.at || "").slice(0, 10))}`
+        : m.status === "no_job" ? "this role has no Manatal job set"
+        : m.status === "off" ? "Manatal is not connected"
+        : `<span style="color:#f0a828">failed: ${esc(m.error || m.status)}</span>`;
+      return `<div style="margin-top:10px;font-size:13px;color:#9a9a94">🗂 Manatal: ${txt}</div>`;
+    }
+
+    function detailHTML(a) {
+      const linkify = v => /^https?:\/\//i.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
+      return `
+      <div class="detail" id="detail">
+        <h3>${esc(a.fields?.name || "")}</h3>
+        <div style="color:#9a9a94;font-size:13px">${esc(a.roleTitle)} — quiz score <span class="mono" style="color:var(--lime)">${a.score}/${a.maxScore}</span></div>
+        ${a.autoDecision ? `<div style="margin-top:10px;padding:10px 12px;background:#141412;border:1px solid #55554f;border-radius:8px;font-size:13px;color:#c9c9c2">⚙️ ${esc(a.autoDecision)}</div>` : ""}
+        ${a.aiReview && !a.aiReview.error ? `
+          <div style="margin-top:10px;padding:10px 12px;background:#141412;border:1px solid #3f6bd6;border-radius:8px;font-size:13px">
+            <div style="color:#8fb0ff;margin-bottom:4px">🤖 AI review: <strong>${esc(a.aiReview.recommendation)}</strong> · ${a.aiReview.score}/10</div>
+            <div style="color:#c9c9c2">${esc(a.aiReview.summary || "")}</div>
+          </div>` : a.aiReview?.error ? `<div style="margin-top:10px;font-size:13px;color:#f0a828">🤖 AI review failed: ${esc(a.aiReview.error)}</div>` : ""}
+        ${profileLine(a)}
+        ${manatalLine(a)}
+        <div class="grid">
+          ${Object.entries(a.fields || {}).map(([k, v]) => `
+            <div class="field"><div class="k">${esc(k.replace(/_/g, " "))}</div><div class="v">${linkify(String(v))}</div></div>`).join("")}
+        </div>
+        <div style="margin:6px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9a9a94">Screening quiz</div>
+        ${(a.quiz || []).map(q => `
+          <div class="qa">
+            <div class="q">${esc(q.question)}</div>
+            <div class="a">${esc(Array.isArray(q.answer) ? q.answer.join(", ") : q.answer)}</div>
+          </div>`).join("")}
+        <div style="margin:16px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#9a9a94">Internal notes</div>
+        <textarea id="notes">${esc(a.reviewNotes || "")}</textarea>
+        <div class="actions">
+          <span style="font-size:12px;color:#9a9a94">Status:</span>
+          ${STATUSES.map(s => `<button data-status="${s}" ${(a.reviewStatus || "new") === s ? 'style="border-color:var(--lime);color:var(--lime)"' : ""}>${s}</button>`).join("")}
+        </div>
+        <div class="actions">
+          <span style="font-size:12px;color:#9a9a94">Rating:</span>
+          ${[1, 2, 3, 4, 5].map(n => `<button data-rating="${n}" ${a.rating === n ? 'style="border-color:#f0a828;color:#f0a828"' : ""}>${n}★</button>`).join("")}
+          <button id="save-notes">Save notes</button>
+          <button id="mailto">Email applicant</button>
+          <button id="rerun-ai">Re-run AI review</button>
+          <button id="send-manatal">Send to Manatal</button>
+          <button class="danger" id="delete">Delete</button>
+        </div>
+      </div>`;
+    }
+
+    function bindDetail(a) {
+      const detail = document.getElementById("detail");
+      if (!detail || !a) return;
+      detail.onclick = e => e.stopPropagation();
+
+      const sm = document.getElementById("send-manatal");
+      if (sm) sm.onclick = async () => {
+        sm.disabled = true; sm.textContent = "Sending…";
+        await api("POST", { key: a.key, action: "manatal" });
+        await load();
+      };
+
+      detail.querySelectorAll("[data-status]").forEach(b => {
+        b.onclick = async () => {
+          await api("POST", { key: a.key, reviewStatus: b.dataset.status });
+          a.reviewStatus = b.dataset.status; render();
+        };
+      });
+      detail.querySelectorAll("[data-rating]").forEach(b => {
+        b.onclick = async () => {
+          const n = +b.dataset.rating;
+          await api("POST", { key: a.key, rating: n });
+          a.rating = n; render();
+        };
+      });
+      document.getElementById("save-notes").onclick = async () => {
+        const notes = document.getElementById("notes").value;
+        await api("POST", { key: a.key, reviewNotes: notes });
+        a.reviewNotes = notes;
+        const btn = document.getElementById("save-notes");
+        btn.textContent = "Saved ✓"; setTimeout(() => btn.textContent = "Save notes", 1200);
+      };
+      document.getElementById("mailto").onclick = () => {
+        location.href = `mailto:${a.fields?.email}?subject=${encodeURIComponent("Your application — " + a.roleTitle + " at " + SITE.name)}`;
+      };
+      document.getElementById("rerun-ai").onclick = async (e) => {
+        e.target.textContent = "Reviewing… refresh in ~30s";
+        e.target.disabled = true;
+        await api("POST", { key: a.key, action: "review" });
+      };
+      document.getElementById("delete").onclick = async () => {
+        if (!confirm("Delete this application permanently?")) return;
+        await api("DELETE", { key: a.key });
+        APPS = APPS.filter(x => x.key !== a.key);
+        openKey = null; render();
+      };
+    }
+
+    // boot
+    const saved = sessionStorage.getItem("adminpin");
+    if (saved) { PIN = saved; load(); } else { gate(); }
+  </script>
+</body>
+</html>

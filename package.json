@@ -1,0 +1,13 @@
+{
+  "name": "recruiting-system-framework",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small recruiting system on Netlify: jobs page, application quiz + AI pre-screen, a 30-minute work-style test with scoring, result reports and a hiring guide.",
+  "scripts": {
+    "dev": "netlify dev --offline",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

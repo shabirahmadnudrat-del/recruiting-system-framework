@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Careers — Your Company</title>
+  <meta name="description" content="Open roles at Your Company." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script src="/assets/site.js"></script>
+  <script src="/assets/pixel.js"></script>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/" class="wordmark" data-site="name">Your Company</a>
+      <span class="nav-tag">Careers</span>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="kicker">We're hiring</div>
+      <h1>Do the best work<br />of your career.</h1>
+      <p data-site="about">About your company.</p>
+    </div>
+  </header>
+
+  <main class="jobs-section">
+    <div class="wrap">
+      <div class="section-label">Open positions</div>
+      <div id="jobs-list"></div>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>© <span data-site="name">Your Company</span></span>
+      <span data-site="url">yourcompany.com</span>
+    </div>
+  </footer>
+
+  <script src="/assets/jobs.js"></script>
+  <script>
+    const list = document.getElementById("jobs-list");
+    const open = (window.JOBS || []).filter(j => j.status === "open");
+    if (!open.length) {
+      list.innerHTML = '<p style="color:var(--muted)">No open roles right now — check back soon.</p>';
+    } else {
+      list.innerHTML = open.map(j => `
+        <a class="job-card" href="/jobs/${j.id}">
+          <h3>${j.title}</h3>
+          <div class="meta">
+            <span class="chip lime">${j.type}</span>
+            <span class="chip">${j.department}</span>
+            <span class="chip">${j.location}</span>
+          </div>
+          <p>${j.summary}</p>
+          <span class="go">View role &amp; apply →</span>
+        </a>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
